@@ -7,7 +7,7 @@ import streamlit as st
 import plotly.graph_objects as go
 from utils.extractor import extract_resume_text
 from utils.skills import extract_skills
-from utils.matcher import text_similarity, missing_keywords
+from utils.matcher import keyword_coverage, missing_keywords
 from utils.suggestions import missing_sections, generate_suggestions
 
 st.set_page_config(page_title="Resume Analyzer", page_icon="📄")
@@ -28,8 +28,8 @@ if st.button("Analyze karo 🚀"):
         matched = resume_skills & jd_skills
         missing = jd_skills - resume_skills
 
-        # 2. Text similarity (TF-IDF)
-        text_score = text_similarity(resume_text, jd_text)
+        # 2. Keyword coverage
+        text_score = keyword_coverage(resume_text, jd_text)
 
         if jd_skills:
             skill_score = round(len(matched) / len(jd_skills) * 100)
@@ -54,7 +54,7 @@ if st.button("Analyze karo 🚀"):
 
         col1, col2 = st.columns(2)
         col1.metric("Skill Match", f"{skill_score}%")
-        col2.metric("Text Similarity (TF-IDF)", f"{text_score}%")
+        col2.metric("Keyword Coverage", f"{text_score}%")
 
         st.subheader("✅ Matched skills")
         st.write(", ".join(sorted(matched)) or "Koi nahi")
